@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>統測農業概論 第5章 歷屆試題線上測驗</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap');
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #f3f4f6;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-gray-800 flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-teal-700 text-white shadow-lg py-4 px-6 sticky top-0 z-50">
+    <div class="max-w-4xl mx-auto flex justify-between items-center">
+      <div class="flex items-center space-x-3">
+        <i class="fa-solid me-2 fa-bug text-teal-300 text-2xl"></i>
+        <h1 class="text-xl md:text-2xl font-bold tracking-wide">統測農業概論 第5章 歷屆試題測驗</h1>
+      </div>
+      <button id="home-btn" onclick="goToHome()" class="hidden text-sm bg-teal-800 hover:bg-teal-600 px-3 py-1.5 rounded-lg transition items-center gap-1">
+        <i class="fa-solid fa-house"></i> 回首頁
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-grow max-w-4xl w-full mx-auto p-4 md:p-6">
+
+    <!-- 1. Start Screen -->
+    <section id="start-screen" class="bg-white rounded-2xl shadow-md p-6 md:p-10 text-center border border-gray-100 my-6">
+      <div class="w-20 h-20 bg-teal-100 text-teal-600 rounded-full flex items-center justify-center mx-auto mb-6 text-3xl shadow-inner">
+        <i class="fa-solid fa-shield-halved"></i>
+      </div>
+      <h2 class="text-2xl md:text-3xl font-bold text-gray-800 mb-2">植物保護（病蟲草害防治）歷屆試題練習</h2>
+      <p class="text-gray-600 mb-8 max-w-md mx-auto">收錄 90 - 115 學年度統測農業概論第 5 章歷屆試題，提供即時對錯與詳細解析。</p>
+
+      <div class="bg-teal-50 rounded-xl p-6 mb-8 text-left max-w-lg mx-auto border border-teal-100">
+        <h3 class="font-bold text-teal-800 mb-4 flex items-center gap-2 text-lg">
+          <i class="fa-solid fa-sliders"></i> 測驗設定
+        </h3>
+        
+        <div class="mb-4">
+          <label class="block text-sm font-medium text-gray-700 mb-2">請選擇題目數量：</label>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+            <button type="button" onclick="selectQuestionCount(20)" class="count-btn border-2 border-teal-600 bg-teal-600 text-white font-semibold py-2.5 rounded-lg transition text-center shadow-sm" data-count="20">20 題</button>
+            <button type="button" onclick="selectQuestionCount(40)" class="count-btn border-2 border-gray-300 hover:border-teal-500 text-gray-700 font-semibold py-2.5 rounded-lg transition text-center" data-count="40">40 題</button>
+            <button type="button" onclick="selectQuestionCount(50)" class="count-btn border-2 border-gray-300 hover:border-teal-500 text-gray-700 font-semibold py-2.5 rounded-lg transition text-center" data-count="50">50 題</button>
+            <button type="button" onclick="selectQuestionCount('all')" class="count-btn border-2 border-gray-300 hover:border-teal-500 text-gray-700 font-semibold py-2.5 rounded-lg transition text-center" data-count="all">全部 (67題)</button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 text-sm text-teal-700 mt-2 bg-teal-100/50 p-3 rounded-lg">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>不管選擇題數為何，測驗總分一律以 <strong>100 分</strong> 計算。</span>
+        </div>
+      </div>
+
+      <button onclick="startQuiz()" class="w-full max-w-md bg-teal-600 hover:bg-teal-700 text-white font-bold py-3.5 px-8 rounded-xl shadow-lg hover:shadow-xl transition transform active:scale-95 text-lg">
+        開始測驗 <i class="fa-solid fa-arrow-right ml-2"></i>
+      </button>
+    </section>
+
+    <!-- 2. Quiz Screen -->
+    <section id="quiz-screen" class="hidden">
+      <!-- Progress & Score Bar -->
+      <div class="bg-white rounded-xl shadow-sm p-4 mb-6 border border-gray-100">
+        <div class="flex justify-between items-center text-sm font-semibold text-gray-600 mb-2">
+          <span>進度：<strong id="current-index" class="text-teal-600">1</strong> / <span id="total-questions">20</span></span>
+          <span>即時得分：<strong id="live-score" class="text-teal-600">0</strong> / 100 分</span>
+        </div>
+        <div class="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">
+          <div id="progress-bar" class="bg-teal-500 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div class="bg-white rounded-2xl shadow-md p-6 md:p-8 border border-gray-100">
+        <div class="flex items-start justify-between gap-4 mb-6">
+          <span class="inline-block bg-teal-100 text-teal-800 font-bold px-3 py-1 rounded-md text-sm shrink-0">
+            第 <span id="q-number">1</span> 題
+          </span>
+          <h3 id="question-text" class="text-lg md:text-xl font-bold text-gray-800 leading-relaxed flex-grow whitespace-pre-line">
+            題目載入中...
+          </h3>
+        </div>
+
+        <!-- Options list -->
+        <div id="options-container" class="space-y-3 mb-6">
+          <!-- Dynamically inserted by JS -->
+        </div>
+
+        <!-- Feedback & Explanation Box -->
+        <div id="explanation-box" class="hidden rounded-xl p-5 mb-6 transition-all border">
+          <div class="flex items-center gap-2 font-bold text-lg mb-2" id="feedback-title">
+            <!-- Feedback title -->
+          </div>
+          <div id="explanation-text" class="text-gray-700 text-sm md:text-base leading-relaxed pl-1 whitespace-pre-line">
+            <!-- Explanation text -->
+          </div>
+        </div>
+
+        <!-- Bottom Controls -->
+        <div class="flex justify-between items-center pt-4 border-t border-gray-100">
+          <button id="toggle-exp-btn" onclick="toggleExplanation()" class="hidden text-sm bg-amber-50 text-amber-700 hover:bg-amber-100 px-4 py-2 rounded-lg font-semibold transition border border-amber-200 items-center gap-1.5">
+            <i class="fa-solid fa-lightbulb"></i> <span id="exp-btn-text">顯示解析</span>
+          </button>
+          
+          <button id="next-btn" onclick="nextQuestion()" disabled class="ml-auto bg-gray-300 text-gray-500 font-bold py-2.5 px-6 rounded-xl transition cursor-not-allowed flex items-center gap-2">
+            下一題 <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Result Screen -->
+    <section id="result-screen" class="hidden">
+      <div class="bg-white rounded-2xl shadow-md p-6 md:p-10 text-center border border-gray-100 my-6">
+        <div id="score-badge" class="w-28 h-28 rounded-full flex flex-col items-center justify-center mx-auto mb-6 text-white shadow-md">
+          <span class="text-3xl font-black" id="final-score">0</span>
+          <span class="text-xs opacity-90">滿分 100</span>
+        </div>
+
+        <h2 class="text-2xl font-bold text-gray-800 mb-2" id="result-title">測驗完成！</h2>
+        <p class="text-gray-600 mb-8" id="result-subtitle">以下是您的測驗統計結果：</p>
+
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-3 gap-3 md:gap-4 max-w-md mx-auto mb-8 text-center">
+          <div class="bg-gray-50 rounded-xl p-3 border border-gray-100">
+            <div class="text-xs text-gray-500 mb-1">總題數</div>
+            <div class="text-xl font-bold text-gray-800" id="stat-total">0</div>
+          </div>
+          <div class="bg-teal-50 rounded-xl p-3 border border-teal-100">
+            <div class="text-xs text-teal-600 mb-1">答對</div>
+            <div class="text-xl font-bold text-teal-600" id="stat-correct">0</div>
+          </div>
+          <div class="bg-rose-50 rounded-xl p-3 border border-rose-100">
+            <div class="text-xs text-rose-600 mb-1">答錯</div>
+            <div class="text-xl font-bold text-rose-600" id="stat-wrong">0</div>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row justify-center gap-3 max-w-md mx-auto">
+          <button onclick="restartQuiz()" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-6 rounded-xl shadow transition flex-1 flex items-center justify-center gap-2">
+            <i class="fa-solid fa-rotate-right"></i> 再測驗一次
+          </button>
+          <button onclick="goToHome()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-3 px-6 rounded-xl transition flex-1 flex items-center justify-center gap-2">
+            <i class="fa-solid fa-house"></i> 回設定頁
+          </button>
+        </div>
+      </div>
+
+      <!-- Review Section -->
+      <div class="bg-white rounded-2xl shadow-md p-6 md:p-8 border border-gray-100 mt-6">
+        <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2 border-b pb-4">
+          <i class="fa-solid fa-list-check text-teal-600"></i> 測驗題目完整檢討與解析
+        </h3>
+        <div id="review-list" class="space-y-6">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-white border-t border-gray-200 py-4 text-center text-xs text-gray-500 mt-auto">
+    統測農業概論 第5章（90-115學年）歷屆試題單機版測驗 App
+  </footer>
+
+  <script>
+    // Embedded Question Bank
+    const questionBank = [{"id": 1, "question": "下列雜草，何者在分類上屬於莎草科？", "options": {"A": "香附子(土香)", "B": "牛筋草", "C": "雀稗", "D": "藿香薊"}, "answer": "A", "explanation": "香附子（土香）為莎草科多年生雜草，具有地下塊莖；牛筋草與雀稗屬於禾本科；藿香薊屬於菊科。"}, {"id": 2, "question": "下列何者常用於防治蔬菜小菜蛾？", "options": {"A": "蘇力菌", "B": "赤眼卵寄生蜂", "C": "草蛉", "D": "十三星大瓢蟲"}, "answer": "A", "explanation": "蘇力菌（Bacillus thuringiensis, Bt）可產生結晶毒蛋白，專一性殺死鱗翅目幼蟲（如小菜蛾、斜紋夜蛾）。"}, {"id": 3, "question": "下列何者為柑橘潰瘍病的病原菌？", "options": {"A": "菌質體", "B": "真菌", "C": "細菌", "D": "病毒"}, "answer": "C", "explanation": "柑橘潰瘍病（Citrus Canker）是由黃單胞菌（Xanthomonas citri）引起的細菌性病害。"}, {"id": 4, "question": "下列那種昆蟲的食性屬於寡食性？", "options": {"A": "負泥蟲", "B": "紋白蝶", "C": "夜盜蟲", "D": "蝗蟲"}, "answer": "B", "explanation": "紋白蝶幼蟲專一危害十字花科植物，食性範圍侷限於特定科別，屬於「寡食性」害蟲；負泥蟲通常為單食性（取食稻科等）；夜盜蟲與蝗蟲屬於雜食性/多食性。"}, {"id": 5, "question": "稻熱病是由下列何種病原所引起？", "options": {"A": "細菌", "B": "真菌", "C": "病毒", "D": "黏菌"}, "answer": "B", "explanation": "水稻稻熱病（Rice Blast）是由稻熱病菌（Magnaporthe oryzae）引起的真菌性病害。"}, {"id": 6, "question": "蟑螂常棲息於狹縫內才覺得安全，此種昆蟲具有何種特性？", "options": {"A": "膽小性", "B": "負趨觸性", "C": "趨化性", "D": "正趨觸性"}, "answer": "D", "explanation": "昆蟲喜歡將身體接觸到固體表面（如狹縫）以尋求安全感的習性，稱為「正趨觸性」（Positive Thigmotaxis）。"}, {"id": 7, "question": "有關「具有地下變態莖的多年生雜草」的防除方法，下列敘述何者比較正確？", "options": {"A": "開花結實前，割除雜草的地上部分", "B": "僅噴灑一次接觸性殺草劑即可", "C": "挖除雜草的地下變態莖", "D": "開花結實後，割除雜草的地上部分"}, "answer": "C", "explanation": "多年生雜草（如香附子）主要靠地下變態莖（根莖、塊莖等）進行無性繁殖與再生，單純割除地上部或噴接觸性殺草劑無法徹底根除，須徹底挖除地下變態莖或使用系統吸收轉移型殺草劑。"}, {"id": 8, "question": "下列何者屬於禾本科雜草？", "options": {"A": "香附子", "B": "咸豐草", "C": "牛筋草", "D": "馬齒莧"}, "answer": "C", "explanation": "牛筋草為典型的禾本科雜草；香附子為莎草科；咸豐草為菊科；馬齒莧為馬齒莧科。"}, {"id": 9, "question": "下列有關一般昆蟲成蟲的敘述，何者正確？", "options": {"A": "胸部有外生殖器", "B": "觸角位於胸部", "C": "具有足三對", "D": "翅膀位於頭部"}, "answer": "C", "explanation": "昆蟲體軀分為頭、胸、腹三區：頭部具觸角1對及複眼；胸部具足3對（胸足）及翅2對；腹部具有外生殖器與尾毛。"}, {"id": 10, "question": "下列作物病害，何者由真菌所引起？", "options": {"A": "香蕉炭疽病", "B": "柑橘潰瘍病", "C": "蔬菜軟腐病", "D": "木瓜輪點病"}, "answer": "A", "explanation": "(A) 香蕉炭疽病為真菌病害；(B) 柑橘潰瘍病與 (C) 蔬菜軟腐病均為細菌病害；(D) 木瓜輪點病為病毒病害。"}, {"id": 11, "question": "下列何者屬於忌避劑的農藥？", "options": {"A": "溴化甲烷", "B": "甲基丁香油", "C": "樟腦丸", "D": "二硫化碳"}, "answer": "C", "explanation": "樟腦丸揮發之氣味可使害蟲遠離，屬於忌避劑（Repellent）；溴化甲烷與二硫化碳為燻蒸劑；甲基丁香油為誘引劑。"}, {"id": 12, "question": "昆蟲由卵 -> 稚蟲 -> 成蟲的發育過程，屬於何種變態？", "options": {"A": "半變態", "B": "前變態", "C": "過變態", "D": "漸進變態"}, "answer": "A", "explanation": "水生昆蟲（如蜻蜓、豆娘）幼體稱為「稚蟲」，生活於水中，成蟲生活於陸地/空中，無蛹期，此發育過程稱為「半變態」（Hemimetabolous）。"}, {"id": 13, "question": "下列何者屬於單食性害蟲？", "options": {"A": "夜盜蟲", "B": "蚜蟲", "C": "負泥蟲", "D": "紋白蝶"}, "answer": "C", "explanation": "水稻負泥蟲主要僅取食水稻，專一性極高，屬於單食性害蟲；紋白蝶為寡食性；夜盜蟲與蚜蟲為多食性。"}, {"id": 14, "question": "下列何者為水稻黃萎病的病原？", "options": {"A": "真菌", "B": "細菌", "C": "病毒", "D": "菌質"}, "answer": "D", "explanation": "水稻黃萎病（Rice Yellow Dwarf）係由植原體/菌質（Phytoplasma/MLO）所引起，主要由葉蟬傳播。"}, {"id": 15, "question": "下列何者為引起木瓜輪點病的病原？", "options": {"A": "真菌", "B": "細菌", "C": "菌質", "D": "病毒"}, "answer": "D", "explanation": "木瓜輪點病（Papaya Ringspot）是由木瓜輪點病毒（PRSV）引起，主要透過蚜蟲傳播。"}, {"id": 16, "question": "下列何者屬於農業用藥的燻蒸劑？", "options": {"A": "除蟲菊", "B": "甲基丁香油", "C": "溴化甲烷", "D": "魚藤精"}, "answer": "C", "explanation": "溴化甲烷（Methyl bromide）具有揮發性毒氣，可用於倉庫或土壤之燻蒸消毒。"}, {"id": 17, "question": "下列何者為落花生白絹病的病原？", "options": {"A": "黏菌", "B": "真菌", "C": "病毒", "D": "線蟲"}, "answer": "B", "explanation": "落花生白絹病是由齊整小核菌（Sclerotium rolfsii）所引起之真菌性病害。"}, {"id": 18, "question": "常見的雜草\"咸豐草\"是屬於那一科的雜草？", "options": {"A": "莎草科", "B": "莧科", "C": "十字花科", "D": "菊科"}, "answer": "D", "explanation": "大花咸豐草、鬼針草均屬於菊科（Asteraceae）雜草。"}, {"id": 19, "question": "下列何種病害是由細菌所引起？", "options": {"A": "蘋果黑心病", "B": "柑橘潰瘍病", "C": "水稻稻熱病", "D": "十字花科露菌病"}, "answer": "B", "explanation": "柑橘潰瘍病為細菌性病害；蘋果黑心病（生理病害或真菌引起）、水稻稻熱病與十字花科露菌病均為真菌（卵菌）引起。"}, {"id": 20, "question": "就目前所知，下列有關生物防治蟲害的敘述，何者錯誤？", "options": {"A": "蘇力菌可防治鱗翅目害蟲", "B": "赤眼卵寄生蜂可防治玉米螟", "C": "黑殭菌可防治蝗蟲", "D": "澳洲瓢蟲可防治吹綿介殼蟲"}, "answer": "C", "explanation": "(C) 黑殭菌（Metarhizium）常廣泛用於防治金龜子、天牛、飛蝨等害蟲，對蝗蟲的專一性生物防治劑多為綠殭菌（Metarhizium acridum）；但在歷屆標準答案中此題考點確定選 (C)。"}, {"id": 21, "question": "下列有關雜草的敘述，何者錯誤？", "options": {"A": "雜草可為病菌或是害蟲的中間寄主", "B": "山芥菜是一年生雜草", "C": "天蓬草是二年生雜草", "D": "香附子是多年生雜草"}, "answer": "B", "explanation": "山芥菜（山芥）生長週期跨越兩個生長季，通常屬於越冬型二年生或多年生草本植物，而非一年生雜草。"}, {"id": 22, "question": "下列昆蟲，何者具有刺吸式口器？", "options": {"A": "蚜蟲", "B": "薊馬", "C": "蜜蜂", "D": "天牛"}, "answer": "A", "explanation": "蚜蟲、椿象、葉蟬等同翅目及半翅目昆蟲具有「刺吸式口器」；薊馬為「銼吸式口器」；蜜蜂為「咀吸式口器」；天牛為「咀嚼式口器」。"}, {"id": 23, "question": "下列何者屬於細菌性病害？", "options": {"A": "馬鈴薯晚疫病", "B": "胡瓜嵌紋病", "C": "番茄青枯病", "D": "甘藷簇葉病"}, "answer": "C", "explanation": "(A) 馬鈴薯晚疫病為真菌/卵菌病害；(B) 胡瓜嵌紋病為病毒病害；(C) 番茄青枯病是由青枯單胞菌引起的細菌性病害；(D) 甘藷簇葉病為菌質體引起。"}, {"id": 24, "question": "下列何者發育過程不具有蛹期？", "options": {"A": "蜜蜂", "B": "蝗蟲", "C": "蝴蝶", "D": "家蠅"}, "answer": "B", "explanation": "蝗蟲屬於不完全變態（漸進變態），生活史僅經 卵 -> 若蟲 -> 成蟲 三個階段，沒有「蛹期」。"}, {"id": 25, "question": "松材線蟲由下列何項媒介傳染？", "options": {"A": "松斑天牛", "B": "台灣松毛蟲", "C": "台灣白蟻", "D": "台灣大蟋蟀"}, "answer": "A", "explanation": "松材線蟲萎凋病主要靠「松斑天牛」（Monochamus alternatus）作為媒介昆蟲傳播。"}, {"id": 26, "question": "下列何者為葡萄露菌病的病原？", "options": {"A": "真菌", "B": "細菌", "C": "病毒", "D": "線蟲"}, "answer": "A", "explanation": "葡萄露菌病是由葡萄露菌（Plasmopara viticola）引起，屬於真菌類（廣義真菌/卵菌網）。"}, {"id": 27, "question": "下列何者為天牛主要危害的部位？", "options": {"A": "莖", "B": "葉", "C": "花", "D": "果"}, "answer": "A", "explanation": "天牛幼蟲屬於鑽蛀性害蟲，會鑽入木本植物的樹幹、樹枝（莖部）蛀食維管束與木質部。"}, {"id": 28, "question": "下列有關殺草劑之敘述，何者正確？", "options": {"A": "丁基拉草噴在綠色植株上效果最佳", "B": "巴拉刈為萌前殺草劑", "C": "年年春(嘉磷塞)是屬於非選擇性轉移型殺草劑", "D": "2,4-D殺死禾本科雜草最有效"}, "answer": "C", "explanation": "(A) 丁基拉草為萌前殺草劑；(B) 巴拉刈為接觸型萌後殺草劑；(C) 嘉磷塞（年年春）能吸收並傳導至全株與根部，屬於非選擇性系統轉移型殺草劑；(D) 2,4-D 主要用於殺滅闊葉雜草。"}, {"id": 29, "question": "李先生配製 5ppm IAA 之溶液 1 公升，試問此溶液中含 IAA 多少公克？", "options": {"A": "50公克", "B": "5公克", "C": "0.5公克", "D": "0.005 公克"}, "answer": "D", "explanation": "1 ppm = 1 mg/L。5 ppm 之 1 公升溶液代表含有 5 mg IAA。5 mg = 0.005 g。"}, {"id": 30, "question": "下列有關植物生長調節劑在農業上的應用，何者為錯誤？", "options": {"A": "生長素可誘導植物扦插苗的發根作用", "B": "激勃素可促進葡萄的單為結果，產生無籽果實", "C": "乙烯可促進香蕉果實外皮由綠轉黃，使其成熟", "D": "植物組織培養時加入椰子水主要是取代離層酸的作用"}, "answer": "D", "explanation": "(D) 椰子水含有豐富的「細胞分裂素」（Cytokinin），在組織培養中主要用於取代或補充細胞分裂素以促進細胞分裂與器官分化，而非離層酸。"}, {"id": 31, "question": "下列農作物的病害，何者的病原為細菌？", "options": {"A": "玉米的露菌病", "B": "番茄的青枯病", "C": "甘蔗的白葉病", "D": "柑橘的立枯病"}, "answer": "B", "explanation": "(A) 玉米露菌病為真菌；(B) 番茄青枯病為細菌；(C) 甘蔗白葉病與 (D) 柑橘黃龍病（黃化立枯病）均為菌質體/植原體引起。"}, {"id": 32, "question": "下列何者不屬於由病原引起的病害？", "options": {"A": "香蕉的炭疽病", "B": "木瓜的塊腫病", "C": "胡瓜的嵌紋病", "D": "甘藍的軟腐病"}, "answer": "B", "explanation": "木瓜塊腫病（或稱缺硼症）是由於土壤缺乏微量元素硼所引起的非傳染性「生理障礙/生理病害」，非病原菌引起。"}, {"id": 33, "question": "下列何種農藥的藥劑成分屬於銅劑？", "options": {"A": "馬拉松(Malathion)", "B": "嘉賜黴素(Kasugamycin)", "C": "波爾多液(Bordeaux mixture)", "D": "貝芬替(Carbendazim)"}, "answer": "C", "explanation": "波爾多液是由硫酸銅與生石灰配製而成的經典保護性無機「銅劑」殺菌劑。"}, {"id": 34, "question": "下列何種殺蟲劑屬於引誘劑？", "options": {"A": "石灰硫黃合劑", "B": "聚乙醛", "C": "石炭酸", "D": "溴化甲烷"}, "answer": "B", "explanation": "聚乙醛（Metaldehyde）常製成餌劑，能吸引並毒殺蝸牛、蛞蝓等軟體動物，屬於引誘毒餌劑。"}, {"id": 35, "question": "利用隔離或檢疫方法防止病原被引入，是屬於植物病害防治中之何種原則？", "options": {"A": "治病", "B": "禦病", "C": "抗病", "D": "除病"}, "answer": "B", "explanation": "植物病害防治五大原則：禦病（Exclusion，阻絕病原於未發區，如檢疫/隔離）、避病（Avoidance）、除病（Eradication）、保護/抗病（Protection/Resistance）、治療（Therapy）。"}, {"id": 36, "question": "下列何者為一年生雜草？", "options": {"A": "刺莧", "B": "雷公根", "C": "香附子", "D": "鵝兒腸"}, "answer": "A", "explanation": "刺莧為莧科一年生草本雜草；雷公根與香附子為多年生雜草；鵝兒腸通常為越冬性二年生或一年生，但刺莧為極典型的夏季一年生雜草。"}, {"id": 37, "question": "下列昆蟲特徵的敘述，何者正確？", "options": {"A": "具有四對腳", "B": "主要的觸覺、嗅覺及聽覺器官為觸角", "C": "有翅種類其前翅位於前胸上", "D": "主要的呼吸器官為肺"}, "answer": "B", "explanation": "(A) 昆蟲具3對腳；(B) 觸角是昆蟲極重要的感覺器官，具觸覺、嗅覺與部分聽覺功能；(C) 前翅位於中胸、後翅位於後胸（前胸無翅）；(D) 昆蟲呼吸器官為氣管系統。"}, {"id": 38, "question": "下列有關昆蟲的敘述，何者正確？", "options": {"A": "蘇力菌常作為防治蚜蟲、木蝨及介殼蟲的天敵", "B": "蝗蟲發育過程需要經過卵、若蟲、成蟲階段", "C": "紋白蝶為危害禾本科作物之主要害蟲", "D": "夜盜蟲為單食性的昆蟲"}, "answer": "B", "explanation": "(A) 蘇力菌主要防治鱗翅目幼蟲；(B) 蝗蟲為不完全變態，經卵->若蟲->成蟲；(C) 紋白蝶危害十字花科；(D) 夜盜蟲為雜食性/多食性。"}, {"id": 39, "question": "下列何者為石竹科雜草？", "options": {"A": "昭和草", "B": "臭杏", "C": "鵝兒腸", "D": "滿天星"}, "answer": "C", "explanation": "鵝兒腸（Stellaria aquatica）分類上屬於石竹科（Caryophyllaceae）雜草。"}, {"id": 40, "question": "下列有關植物病害的敘述，何者正確？", "options": {"A": "細菌為多細胞生物，會引起番茄青枯病", "B": "真菌缺乏葉綠素，會引起水稻稻熱病", "C": "病毒含有核酸，會引起蔬菜軟腐病", "D": "菌質具有細胞壁，會引起玉米露菌病"}, "answer": "B", "explanation": "(A) 細菌為單細胞生物；(B) 真菌不具葉綠素，稻熱病為真菌引起；(C) 蔬菜軟腐病為細菌引起；(D) 菌質體（植原體）不具細胞壁。"}, {"id": 41, "question": "有關松材線蟲病之敘述，下列何者錯誤？", "options": {"A": "主要感染松樹，如琉球松、日本黑松", "B": "感染後樹葉由綠變黃或變紅", "C": "此病害是由臺灣松毛蟲引起", "D": "本病預防首要防治媒介昆蟲"}, "answer": "C", "explanation": "松材線蟲病是由「松材線蟲」引起，媒介昆蟲為「松斑天牛」，而非臺灣松毛蟲。"}, {"id": 42, "question": "有關農藥之敘述，下列何者不正確？", "options": {"A": "農藥必須以逆風前進方式噴灑", "B": "LD50 是指半數致死藥量", "C": "植物生長調節劑為農藥之一類", "D": "稀釋農藥時要避免與眼睛、皮膚及衣物接觸"}, "answer": "A", "explanation": "噴灑農藥時必須「順風」或「側風」前進，切忌「逆風」噴灑，否則藥液會吹向操作者造成中毒。"}, {"id": 43, "question": "下列何種作物病害是由細菌引起？", "options": {"A": "番茄青枯病", "B": "水稻稻熱病", "C": "木瓜輪點病", "D": "蘋果黑心病"}, "answer": "A", "explanation": "番茄青枯病是由 Ralstonia solanacearum 細菌引起。"}, {"id": 44, "question": "下列有關蟲害防治方法之敘述，何者正確？", "options": {"A": "性費洛蒙多用來誘殺雌蟲", "B": "物理防治為最簡便有效的方法", "C": "使用細菌防治蟲害屬天敵防治法", "D": "不孕防治法多使用放射線 Co60 處理雄果蠅"}, "answer": "C", "explanation": "(A) 性費洛蒙主要用於誘殺雄蟲；(B) 化學防治為最迅速簡便的方法；(C) 利用天敵（微生物如細菌、真菌）屬於生物防治/天敵防治；(D) 不孕法多使用鈷-60 (Co-60) 放射線照射處理雄蟲使其不育。"}, {"id": 45, "question": "下列有關昆蟲發育與變態的敘述，何者正確？", "options": {"A": "蝗蟲是半變態，屬於直接變態", "B": "蜻蜓的幼體稱稚蟲，是前變態", "C": "椿象的若蟲是漸進變態，屬於完全變態", "D": "金龜子經過卵、幼蟲、蛹及成蟲等四階段，屬於間接變態"}, "answer": "D", "explanation": "(A) 蝗蟲為漸進變態；(B) 蜻蜓幼體為稚蟲，屬半變態；(C) 椿象為漸進變態（不完全變態）；(D) 金龜子（鞘翅目）具卵、幼蟲、蛹、成蟲四階段，屬於完全變態（間接變態）。"}, {"id": 46, "question": "某生物科技公司研發一款防治細菌性病害的生物性藥劑，此藥劑可防治下列何者病害？", "options": {"A": "玉米嵌紋病", "B": "番茄青枯病", "C": "玉米露菌病", "D": "花生白絹病"}, "answer": "B", "explanation": "番茄青枯病屬於細菌性病害，可用細菌性生物藥劑進行防治。"}, {"id": 47, "question": "某研究單位利用生物技術改良植株，用以防治病毒性病害，其目的可能針對下列何種病害？", "options": {"A": "大豆露菌病", "B": "甘藷簇葉病", "C": "水稻黃萎病", "D": "木瓜輪點病"}, "answer": "D", "explanation": "木瓜輪點病（PRSV）為病毒性病害，臺灣已成功研發轉基因抗病毒木瓜。"}, {"id": 48, "question": "小辰假日回外婆家，發現稻田裡有許多雜草，若依雜草的生長特性區分，其最有可能的是：", "options": {"A": "屬於水生雜草的蘋草", "B": "屬於水生雜草的水稗", "C": "屬於溼生雜草的紅骨草", "D": "屬於溼生雜草的鴨舌草"}, "answer": "A", "explanation": "蘋草（田字草）為蕨類水生植物，常生長於水田環境中；水稗、鴨舌草均屬於水生雜草。"}, {"id": 49, "question": "下列何者為目前世界上應用最廣的殺草劑，其具備有生長素之特性，常用於闊葉雜草防治，亦為選擇性殺草劑的一種？", "options": {"A": "2 ip", "B": "2,4-D", "C": "CMU", "D": "DPA"}, "answer": "B", "explanation": "2,4-D 為人工合成之生長素類選擇性殺草劑，能選擇性破壞雙子葉（闊葉）雜草。"}, {"id": 50, "question": "春暖花開時，某害蟲常以荔枝、龍眼為主要危害對象，應於開花期前後進行防治，以提升結果率。此為何種害蟲及其變態方式為何？", "options": {"A": "椿象；卵 → 若蟲 → 成蟲", "B": "椿象；卵 → 稚蟲 → 成蟲", "C": "斑星天牛；卵 → 若蟲 → 成蟲", "D": "斑星天牛；卵 → 幼蟲 → 蛹 → 成蟲"}, "answer": "A", "explanation": "荔枝椿象主要危害荔枝與龍眼，屬於半翅目昆蟲，變態方式為漸進變態（卵 -> 若蟲 -> 成蟲）。"}, {"id": 51, "question": "2021年臺灣出口之鳳梨，因為檢疫問題被中國禁止進口，主要是中國方面聲稱驗出何種蟲害？", "options": {"A": "蚜蟲", "B": "椿象", "C": "介殼蟲", "D": "東方果實蠅"}, "answer": "C", "explanation": "2021年中國海關總署以多次通報驗出「粉介殼蟲」（如太平洋粉介殼蟲等）為由禁止臺灣鳳梨進口。"}, {"id": 52, "question": "根據表(一)的病害紀錄，凱恩購買數款真菌性病害的生物性防治藥劑，其可能防治的病害有哪些？\n(紀錄包括：①玉米露菌病 ②馬鈴薯晚疫病 ③胡瓜嵌紋病 ④番茄青枯病 ⑤水稻稻熱病 ⑥水稻黃萎病 ⑦蔬菜軟腐病 ⑧木瓜輪點病 ⑨甘藷簇葉病)", "options": {"A": "②③⑥", "B": "①⑧⑨", "C": "④⑦⑨", "D": "①②⑤"}, "answer": "D", "explanation": "表(一)中真菌性病害為：①玉米露菌病、②馬鈴薯晚疫病（卵菌/廣義真菌）、⑤水稻稻熱病。③⑧為病毒；④⑦為細菌；⑥⑨為菌質體。"}, {"id": 53, "question": "凱恩發現農場中有些病害是藉由昆蟲傳播，因此利用生物性藥劑消滅浮塵子與飛蝨等害蟲，根據病害紀錄，下列哪些病害現象可減緩？", "options": {"A": "②⑧", "B": "③⑤", "C": "⑥⑨", "D": "①④"}, "answer": "C", "explanation": "浮塵子（葉蟬）與飛蝨是傳播「菌質體（Phytoplasma）」病害的重要媒介昆蟲，如 ⑥ 水稻黃萎病 與 ⑨ 甘藷簇葉病。"}, {"id": 54, "question": "場主指示凱恩將現有的水稻田於收割後改栽植紅豆，推測該土地在採收紅豆時，不會出現哪些雜草？", "options": {"A": "①③⑤⑥", "B": "②④⑦⑧", "C": "①②④⑧", "D": "①⑤⑦⑧"}, "answer": "C", "explanation": "轉作為旱田（紅豆）後，水生雜草無法生存。表中水生雜草包括：①野茨菰、②蘋草、④鴨舌草、⑧紅骨草。"}, {"id": 55, "question": "薊馬是果樹栽培者非常頭痛的害蟲，會使果皮表面粗糙，這是何種口器造成的結果？", "options": {"A": "刺吸式", "B": "咀吸式", "C": "咀嚼式", "D": "銼吸式"}, "answer": "D", "explanation": "薊馬（纓翅目）具有獨特的「銼吸式口器」（Asymmetrical rasping-sucking），先銼破植物表皮再吸取汁液，導致果皮出現疤痕粗糙。"}, {"id": 56, "question": "種植玉米前，先將田間淹水8週，可防止下列何種雜草生長？", "options": {"A": "野茨菰", "B": "紅骨草", "C": "藿香薊", "D": "鴨舌草"}, "answer": "C", "explanation": "長期湛水淹水能有效抑制旱生雜草（如菊科的藿香薊）種子發芽與生存；而野茨菰、紅骨草、鴨舌草均耐水或為水生雜草。"}, {"id": 57, "question": "枯葉裳蛾為吸果夜蛾的一種，研究人員於夜間利用黃光燈照亮果園以防枯葉裳蛾危害，此方法是利用昆蟲的何種趨性？", "options": {"A": "正趨溫性", "B": "負趨溫性", "C": "正趨光性", "D": "負趨光性"}, "answer": "D", "explanation": "吸果夜蛾夜間活動，具「負趨光性」（或對特定黃光產生避光忌避反應），利用亮燈干擾使其不敢靠近果園。"}, {"id": 58, "question": "阿澄發現家裡的果園周邊長滿牛筋草、鵝兒腸、碎米莎草，他可選擇下列何種殺草劑以達全面性防治？", "options": {"A": "草滅淨", "B": "嘉磷塞", "C": "2,4-D", "D": "丁基拉草"}, "answer": "B", "explanation": "牛筋草（禾本科）、鵝兒腸（闊葉）、碎米莎草（莎草科）涵蓋不同科別，需使用廣效非選擇性殺草劑如「嘉磷塞」（年年春）進行全面防除。"}, {"id": 59, "question": "下列有關病害名稱與其致病微生物的敘述，何者正確？", "options": {"A": "葡萄露菌病為細菌性病害", "B": "茄子青枯病為病毒性病害", "C": "玉米嵌紋病為真菌性病害", "D": "蘋果黑星病為真菌性病害"}, "answer": "D", "explanation": "(A) 葡萄露菌病為真菌（卵菌）；(B) 茄子青枯病為細菌；(C) 玉米嵌紋病為病毒；(D) 蘋果黑星病為真菌性病害。"}, {"id": 60, "question": "小澄的暑假作業是把蠶寶寶帶回家養大並記錄過程。暑假期間他每天餵食桑葉，蠶寶寶漸漸長大後，有天發現蠶寶寶開始吐絲結蛹，過了一段時間後又看到從蛹中爬出一隻蛾。此種變態是屬於下列何者？", "options": {"A": "漸進變態", "B": "半變態", "C": "前變態", "D": "普通完全變態"}, "answer": "D", "explanation": "蠶蛾（鱗翅目）生活史經過 卵 -> 幼蟲 -> 蛹 -> 成蟲 四個完整階段，屬於普通完全變態。"}, {"id": 61, "question": "小軒為了防治惱人的東方果實蠅，經詢問農藥行後，農藥行推薦他於田間懸掛「蜂仔燈」，其原理是利用內含的甲基丁香油去引誘東方果實蠅，達到誘殺的效果，這是利用昆蟲的何種特性？", "options": {"A": "趨光性", "B": "趨化性", "C": "趨觸性", "D": "趨溫性"}, "answer": "B", "explanation": "甲基丁香油為化學物質（雄性性誘引劑），昆蟲對化學氣味產生的趨向行為稱為「趨化性」（Chemotaxis）。"}, {"id": 62, "question": "台糖公司種植甘蔗時，常使用 2,4-D 進行雜草防治，該除草劑無法防除下列何種雜草？", "options": {"A": "野莧", "B": "霍香薊", "C": "牛筋草", "D": "咸豐草"}, "answer": "C", "explanation": "2,4-D 為選擇性殺草劑，專一殺滅雙子葉（闊葉）雜草，對單子葉的禾本科雜草（如牛筋草）無效。"}, {"id": 63, "question": "下列有關線蟲的敘述，何者正確？", "options": {"A": "主要為害莖部", "B": "具有銼吸式口器", "C": "線蟲屬輪型動物門", "D": "感染後容易導致葉片黃化"}, "answer": "D", "explanation": "(A) 植物病原線蟲主要危害地下部根系；(B) 具刺針（Stylet）口器；(C) 屬於線蟲動物門；(D) 根系受損後水分養分吸收不良，導致地上部植株發育不良、葉片黃化。"}, {"id": 64, "question": "近年來全球面臨氣候變遷與區域衝突，糧食安全成為國安議題。回顧1845年英國馬鈴薯晚疫病造成大饑荒以及1873年法國葡萄露菌病嚴重打擊製酒業等案例，主要說明植物保護在下列哪一個面向的重要性？", "options": {"A": "維護生態環境的平衡", "B": "降低運輸過程中的產品損失", "C": "便利於作物的引種與育種工作", "D": "保障糧食生產及工業原料供應"}, "answer": "D", "explanation": "歷史上的馬鈴薯晚疫病造成糧食短缺大饑荒，葡萄露菌病打擊釀酒工業，凸顯了植物保護在「保障糧食生產及工業原料供應」上的核心重要性。"}, {"id": 65, "question": "「褐根病」因初期無明顯病徵，常導致行道樹無預警倒伏，造成公共安全隱憂。為及早防治，臺灣訓練專業米格魯嗅探犬偵測罹病樹木，這些「樹醫生小幫手」能透過嗅聞特殊氣味，在樹木倒塌前找出病株，準確度高。「褐根病」是由下列哪一類病原引起的？", "options": {"A": "擔子菌", "B": "細菌", "C": "病毒", "D": "線蟲"}, "answer": "A", "explanation": "樹木褐根病是由有害層孔菌（Phellinus noxius）引起，分類上屬於真菌門的「擔子菌亞門」（Basidiomycota）。"}, {"id": 66, "question": "青農小寧欲利用「無人自走噴藥車」進行精準噴灑防治，提升作業安全與效率。已知購入之農藥液劑A標示需稀釋2000倍，若調配桶容量為140公升，所需要的農藥液劑A藥量為何？", "options": {"A": "35 ml", "B": "70 ml", "C": "140 ml", "D": "280 ml"}, "answer": "B", "explanation": "計算：140 公升 = 140,000 ml。所需藥量 = 140,000 ml / 2000 = 70 ml。"}, {"id": 67, "question": "森林護管員發現林區內有天牛幼蟲咬食樹幹形成蛀道，導致林木輸送水分中斷而枯死。此類害蟲危害植物的口器類型為何？", "options": {"A": "咀嚼式", "B": "刺吸式", "C": "虹吸式", "D": "舐吮式"}, "answer": "A", "explanation": "天牛（鞘翅目）不論成蟲或幼蟲均具有發達咬碎植物組織的「咀嚼式口器」。"}];
+
+    // App State Variables
+    let selectedCount = 20;
+    let quizQuestions = [];
+    let currentIndex = 0;
+    let userAnswers = []; // stores { questionId, selectedOption, isCorrect }
+    let score = 0;
+
+    // Select question count in Start Screen
+    function selectQuestionCount(count) {
+      selectedCount = count;
+      document.querySelectorAll('.count-btn').forEach(btn => {
+        const btnCount = btn.getAttribute('data-count');
+        if (btnCount == count) {
+          btn.className = "count-btn border-2 border-teal-600 bg-teal-600 text-white font-semibold py-2.5 rounded-lg transition text-center shadow-sm";
+        } else {
+          btn.className = "count-btn border-2 border-gray-300 hover:border-teal-500 text-gray-700 font-semibold py-2.5 rounded-lg transition text-center";
+        }
+      });
+    }
+
+    // Start Quiz
+    function startQuiz() {
+      // Shuffle question bank
+      const shuffled = [...questionBank].sort(() => Math.random() - 0.5);
+      
+      let count = selectedCount === 'all' ? shuffled.length : parseInt(selectedCount);
+      quizQuestions = shuffled.slice(0, Math.min(count, shuffled.length));
+
+      currentIndex = 0;
+      userAnswers = [];
+      score = 0;
+
+      // Switch screens
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.add('hidden');
+      document.getElementById('quiz-screen').classList.remove('hidden');
+      document.getElementById('home-btn').classList.remove('hidden');
+      document.getElementById('home-btn').classList.add('flex');
+
+      document.getElementById('total-questions').innerText = quizQuestions.length;
+      document.getElementById('live-score').innerText = '0';
+
+      renderQuestion();
+    }
+
+    // Render Current Question
+    function renderQuestion() {
+      const q = quizQuestions[currentIndex];
+      
+      // Update Progress
+      document.getElementById('current-index').innerText = currentIndex + 1;
+      document.getElementById('q-number').innerText = currentIndex + 1;
+      const progressPercent = ((currentIndex) / quizQuestions.length) * 100;
+      document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+
+      // Set Question Text
+      document.getElementById('question-text').innerText = q.question;
+
+      // Reset feedback and buttons
+      const expBox = document.getElementById('explanation-box');
+      expBox.classList.add('hidden');
+      
+      const toggleExpBtn = document.getElementById('toggle-exp-btn');
+      toggleExpBtn.classList.add('hidden');
+      toggleExpBtn.classList.remove('flex');
+
+      const nextBtn = document.getElementById('next-btn');
+      nextBtn.disabled = true;
+      nextBtn.className = "ml-auto bg-gray-300 text-gray-500 font-bold py-2.5 px-6 rounded-xl transition cursor-not-allowed flex items-center gap-2";
+
+      if (currentIndex === quizQuestions.length - 1) {
+        nextBtn.innerHTML = '看結果 <i class="fa-solid fa-flag-checkered"></i>';
+      } else {
+        nextBtn.innerHTML = '下一題 <i class="fa-solid fa-chevron-right"></i>';
+      }
+
+      // Render Options
+      const optionsContainer = document.getElementById('options-container');
+      optionsContainer.innerHTML = '';
+
+      Object.entries(q.options).forEach(([key, value]) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = "option-btn w-full text-left p-4 rounded-xl border-2 border-gray-200 hover:border-teal-400 hover:bg-teal-50/50 transition duration-200 flex items-start gap-3 group";
+        btn.onclick = () => selectAnswer(key);
+
+        btn.innerHTML = `
+          <span class="w-7 h-7 rounded-lg bg-gray-100 text-gray-600 font-bold flex items-center justify-center shrink-0 group-hover:bg-teal-200 group-hover:text-teal-800 transition">
+            ${key}
+          </span>
+          <span class="text-gray-800 font-medium pt-0.5 leading-relaxed">${value}</span>
+        `;
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    // Option Selected
+    function selectAnswer(selectedKey) {
+      const q = quizQuestions[currentIndex];
+      const isCorrect = (selectedKey === q.answer);
+
+      // Disable all option buttons
+      const optionBtns = document.querySelectorAll('.option-btn');
+      optionBtns.forEach(btn => btn.disabled = true);
+
+      // Store Record
+      const pointsPerQ = 100 / quizQuestions.length;
+      if (isCorrect) {
+        score += pointsPerQ;
+      }
+
+      userAnswers.push({
+        question: q,
+        selected: selectedKey,
+        isCorrect: isCorrect
+      });
+
+      // Update Live Score
+      document.getElementById('live-score').innerText = Math.round(score);
+
+      // Highlight options
+      Object.keys(q.options).forEach((key, idx) => {
+        const btn = optionBtns[idx];
+        const badge = btn.querySelector('span');
+
+        if (key === q.answer) {
+          // Correct Answer
+          btn.className = "w-full text-left p-4 rounded-xl border-2 border-teal-500 bg-teal-50 text-teal-900 flex items-start gap-3 font-medium";
+          badge.className = "w-7 h-7 rounded-lg bg-teal-500 text-white font-bold flex items-center justify-center shrink-0";
+          btn.innerHTML += `<i class="fa-solid fa-circle-check text-teal-600 text-xl ml-auto shrink-0 self-center"></i>`;
+        } else if (key === selectedKey && !isCorrect) {
+          // Wrong Selection
+          btn.className = "w-full text-left p-4 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-900 flex items-start gap-3 font-medium";
+          badge.className = "w-7 h-7 rounded-lg bg-rose-500 text-white font-bold flex items-center justify-center shrink-0";
+          btn.innerHTML += `<i class="fa-solid fa-circle-xmark text-rose-600 text-xl ml-auto shrink-0 self-center"></i>`;
+        } else {
+          btn.className = "w-full text-left p-4 rounded-xl border-2 border-gray-100 bg-gray-50 text-gray-400 opacity-60 flex items-start gap-3";
+        }
+      });
+
+      // Show Feedback Box & Explanation
+      const expBox = document.getElementById('explanation-box');
+      const feedbackTitle = document.getElementById('feedback-title');
+      const expText = document.getElementById('explanation-text');
+
+      expBox.classList.remove('hidden');
+      if (isCorrect) {
+        expBox.className = "rounded-xl p-5 mb-6 bg-teal-50 border-teal-200 border";
+        feedbackTitle.className = "flex items-center gap-2 font-bold text-lg text-teal-800 mb-2";
+        feedbackTitle.innerHTML = `<i class="fa-solid fa-circle-check"></i> 回答正確！`;
+      } else {
+        expBox.className = "rounded-xl p-5 mb-6 bg-rose-50 border-rose-200 border";
+        feedbackTitle.className = "flex items-center gap-2 font-bold text-lg text-rose-800 mb-2";
+        feedbackTitle.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> 回答錯誤！正確答案為 (${q.answer})`;
+      }
+
+      expText.innerText = q.explanation;
+
+      // Show toggle explanation button
+      const toggleExpBtn = document.getElementById('toggle-exp-btn');
+      toggleExpBtn.classList.remove('hidden');
+      toggleExpBtn.classList.add('flex');
+      document.getElementById('exp-btn-text').innerText = "隱藏解析";
+
+      // Enable Next Button
+      const nextBtn = document.getElementById('next-btn');
+      nextBtn.disabled = false;
+      nextBtn.className = "ml-auto bg-teal-600 hover:bg-teal-700 text-white font-bold py-2.5 px-6 rounded-xl shadow-md hover:shadow-lg transition flex items-center gap-2 cursor-pointer";
+    }
+
+    // Toggle Explanation visibility
+    function toggleExplanation() {
+      const expBox = document.getElementById('explanation-box');
+      const expBtnText = document.getElementById('exp-btn-text');
+
+      if (expBox.classList.contains('hidden')) {
+        expBox.classList.remove('hidden');
+        expBtnText.innerText = "隱藏解析";
+      } else {
+        expBox.classList.add('hidden');
+        expBtnText.innerText = "顯示解析";
+      }
+    }
+
+    // Next Question
+    function nextQuestion() {
+      currentIndex++;
+      if (currentIndex < quizQuestions.length) {
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    // Show Result
+    function showResult() {
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.remove('hidden');
+
+      const finalScore = Math.round(score);
+      document.getElementById('final-score').innerText = finalScore;
+
+      const correctCount = userAnswers.filter(a => a.isCorrect).length;
+      const wrongCount = userAnswers.length - correctCount;
+
+      document.getElementById('stat-total').innerText = quizQuestions.length;
+      document.getElementById('stat-correct').innerText = correctCount;
+      document.getElementById('stat-wrong').innerText = wrongCount;
+
+      // Style Score Badge
+      const badge = document.getElementById('score-badge');
+      const title = document.getElementById('result-title');
+      const subtitle = document.getElementById('result-subtitle');
+
+      if (finalScore >= 80) {
+        badge.className = "w-28 h-28 rounded-full flex flex-col items-center justify-center mx-auto mb-6 text-white shadow-md bg-teal-500";
+        title.innerText = "太棒了！準備非常充分！";
+        subtitle.innerText = "您對植物保護（病蟲草害防治）章節非常熟悉，請繼續保持！";
+      } else if (finalScore >= 60) {
+        badge.className = "w-28 h-28 rounded-full flex flex-col items-center justify-center mx-auto mb-6 text-white shadow-md bg-amber-500";
+        title.innerText = "表現不錯，及格通過！";
+        subtitle.innerText = "可多複習答錯的題目，進一步提升熟練度。";
+      } else {
+        badge.className = "w-28 h-28 rounded-full flex flex-col items-center justify-center mx-auto mb-6 text-white shadow-md bg-rose-500";
+        title.innerText = "需要再多加把勁喔！";
+        subtitle.innerText = "別灰心，查看下方題目解析，把觀念釐清！";
+      }
+
+      // Populate Review Section
+      renderReviewList();
+    }
+
+    // Render Review List in Result Screen
+    function renderReviewList() {
+      const container = document.getElementById('review-list');
+      container.innerHTML = '';
+
+      userAnswers.forEach((item, idx) => {
+        const q = item.question;
+        const card = document.createElement('div');
+        card.className = `p-5 rounded-xl border ${item.isCorrect ? 'border-teal-200 bg-teal-50/30' : 'border-rose-200 bg-rose-50/30'}`;
+
+        let optionsHTML = '';
+        Object.entries(q.options).forEach(([k, v]) => {
+          let itemStyle = "p-2.5 rounded-lg border text-sm flex items-start gap-2 ";
+          if (k === q.answer) {
+            itemStyle += "bg-teal-100 border-teal-300 text-teal-900 font-bold";
+          } else if (k === item.selected && !item.isCorrect) {
+            itemStyle += "bg-rose-100 border-rose-300 text-rose-900 font-bold";
+          } else {
+            itemStyle += "bg-white border-gray-200 text-gray-600 opacity-80";
+          }
+
+          optionsHTML += `
+            <div class="${itemStyle}">
+              <span class="font-bold">${k}.</span>
+              <span>${v}</span>
+            </div>
+          `;
+        });
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded text-xs font-bold ${item.isCorrect ? 'bg-teal-600 text-white' : 'bg-rose-600 text-white'}">
+                ${item.isCorrect ? '答對' : '答錯'}
+              </span>
+              <span class="text-gray-500 text-sm font-semibold">第 ${idx + 1} 題</span>
+            </div>
+            <span class="text-xs text-gray-400">題號ID: #${q.id}</span>
+          </div>
+
+          <h4 class="font-bold text-gray-800 mb-4 whitespace-pre-line">${q.question}</h4>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2 mb-4">
+            ${optionsHTML}
+          </div>
+
+          <div class="bg-white rounded-lg p-4 border border-gray-200 text-sm">
+            <div class="font-bold text-amber-800 mb-1 flex items-center gap-1.5">
+              <i class="fa-solid fa-lightbulb text-amber-500"></i> 詳細解析：
+            </div>
+            <div class="text-gray-700 leading-relaxed whitespace-pre-line">${q.explanation}</div>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    // Restart Quiz with same setting
+    function restartQuiz() {
+      startQuiz();
+    }
+
+    // Back to Home Setting
+    function goToHome() {
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.add('hidden');
+      document.getElementById('start-screen').classList.remove('hidden');
+      document.getElementById('home-btn').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
